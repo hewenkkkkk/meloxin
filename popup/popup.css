@@ -1,0 +1,524 @@
+:root {
+    color-scheme: light dark;
+    --paper: #fffefa;
+    --ink: #252421;
+    --quiet: #696760;
+    --shade: #f3f2ed;
+    --rule: #e4e2dc;
+    --accent: #bb381e;
+    --key: #cc3d22;
+    --on-key: #fff;
+    --playing: #fcefe8;
+    --error: #ae2f20;
+    background: var(--paper);
+    color: var(--ink);
+    accent-color: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #1c1c1b;
+        --ink: #f5f3ee;
+        --quiet: #b2b0aa;
+        --shade: #292928;
+        --rule: #393936;
+        --accent: #ff866b;
+        --key: #ff805f;
+        --on-key: #221a18;
+        --playing: #392923;
+        --error: #ffa794;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    inline-size: 388px;
+    max-block-size: 598px;
+    margin: 0;
+    color: var(--ink);
+    font: 13px/1.5 "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+body, main, #queue {
+    display: flex;
+    flex-direction: column;
+}
+
+main, #queue {
+    min-block-size: 0;
+}
+
+header, main > :not(#queue), #queue > :not(#list) {
+    flex-shrink: 0;
+}
+
+h1, h2, p, ol, fieldset {
+    margin: 0;
+}
+
+h1 {
+    font: 700 19px/1.2 "Segoe UI", sans-serif;
+    letter-spacing: -.8px;
+}
+
+h2 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.truncate {
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sr-only {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+header, .row, button, search, #current, #modes label, .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+header {
+    padding: 12px 16px 10px;
+    gap: 6px;
+}
+
+header p, #count, #position, #resumeTime, #loading, #hint, #notice {
+    font-size: 12px;
+    color: var(--quiet);
+}
+
+header p {
+    margin: 3px 0 0 5px;
+}
+
+svg {
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+button, input {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+}
+
+button {
+    justify-content: center;
+    gap: 5px;
+    padding: 0 10px;
+    min-block-size: 32px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+button:enabled:hover {
+    background: var(--shade);
+}
+
+button:disabled {
+    opacity: .38;
+    cursor: default;
+}
+
+.subtle {
+    color: var(--quiet);
+    font-size: 12px;
+    margin-inline-start: auto;
+    padding-inline: 6px;
+}
+
+#stop {
+    margin-inline-end: -6px;
+    min-block-size: 24px;
+}
+
+#stop:hover, #retry {
+    color: var(--accent);
+}
+
+button:focus-visible, input:focus-visible, input:focus-visible + label {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+#source {
+    margin: 0 16px 12px;
+}
+
+#source .row, search {
+    position: relative;
+}
+
+#source .row + .row, #detected {
+    margin-block-start: 6px;
+}
+
+#detected {
+    font-size: 12px;
+    color: var(--quiet);
+}
+
+#source svg, search > svg {
+    position: absolute;
+    left: 10px;
+    color: var(--quiet);
+}
+
+#folder, #playlistSearch {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 34px;
+    padding-inline: 33px 9px;
+    background: var(--shade);
+}
+
+input::placeholder {
+    color: var(--quiet);
+    opacity: 1;
+}
+
+#folder[aria-invalid="true"] {
+    outline: 1px solid var(--error);
+}
+
+#load, #cancel {
+    min-inline-size: 60px;
+    align-self: stretch;
+}
+
+#load {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+#load:enabled:hover {
+    background: var(--accent);
+    color: var(--paper);
+}
+
+#cancel {
+    background: var(--shade);
+}
+
+#loading progress {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+#feedback {
+    padding: 0 16px 10px;
+}
+
+#error {
+    color: var(--error);
+    font-size: 12px;
+}
+
+#error, #notice {
+    overflow-wrap: anywhere;
+    max-block-size: 4.5em;
+    overflow-y: auto;
+}
+
+#resume {
+    justify-content: start;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 0;
+    border-block-start: 1px solid var(--rule);
+}
+
+#resume svg:first-child {
+    color: var(--accent);
+}
+
+#resumeTitle {
+    flex: 1;
+    text-align: start;
+    font-size: 12px;
+    color: var(--quiet);
+}
+
+#empty {
+    padding: 0 16px 16px;
+}
+
+#empty h2 {
+    margin-block: 6px 4px;
+}
+
+#hint {
+    white-space: pre-line;
+}
+
+#queue {
+    border-block-start: 1px solid var(--rule);
+}
+
+#summary {
+    margin: 12px 16px 9px;
+}
+
+#name {
+    font-size: 17px;
+}
+
+#count, #position {
+    margin-inline-start: auto;
+    white-space: nowrap;
+}
+
+search {
+    margin: 0 16px 8px;
+}
+
+#playlistSearch {
+    padding-inline-end: 34px;
+}
+
+#playlistSearch::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+search button {
+    inline-size: 34px;
+    min-block-size: 34px;
+    color: var(--quiet);
+    padding: 0;
+}
+
+search button:hover {
+    color: var(--accent);
+}
+
+#locate svg {
+    inline-size: 19px;
+    block-size: 19px;
+}
+
+#clearSearch {
+    position: absolute;
+    inset-inline-end: 0;
+}
+
+search:has(#locate:not([hidden])) #clearSearch {
+    inset-inline-end: 42px;
+}
+
+#noMatches {
+    color: var(--quiet);
+    text-align: center;
+    padding-block: 28px;
+}
+
+#list {
+    list-style: none;
+    margin-block-end: 6px;
+    padding: 0;
+    min-block-size: 36px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+#list li {
+    display: block;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 36px;
+}
+
+#list button {
+    gap: 11px;
+    inline-size: 100%;
+    min-block-size: 36px;
+    padding-inline: 16px;
+    border-radius: 0;
+    text-align: start;
+}
+
+#list button:focus-visible {
+    outline-offset: -2px;
+}
+
+#list button > :first-child, #list button > :last-child {
+    font-size: 12px;
+    color: var(--quiet);
+}
+
+#list button > :first-child {
+    min-inline-size: 2.5ch;
+    text-align: center;
+}
+
+#list .truncate {
+    flex: 1;
+}
+
+#list button[aria-current] {
+    background: var(--playing);
+    color: var(--accent);
+    font-weight: 600;
+    border-inline-start: 3px solid currentColor;
+    padding-inline-start: 13px;
+}
+
+#list [aria-current] > :first-child, #list [aria-current] > :last-child {
+    color: inherit;
+}
+
+#player {
+    padding: 12px 16px 6px;
+    border-block-start: 1px solid var(--rule);
+}
+
+#current {
+    gap: 10px;
+}
+
+#track {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#position {
+    font-size: 12px;
+}
+
+#notice {
+    margin-block-start: 4px;
+}
+
+#notice:empty {
+    display: none;
+}
+
+.controls {
+    justify-content: center;
+    gap: 22px;
+    margin-block: 11px 6px;
+}
+
+.controls button {
+    min-inline-size: 38px;
+    min-block-size: 36px;
+}
+
+.controls svg {
+    fill: currentColor;
+    inline-size: 19px;
+    block-size: 19px;
+}
+
+#play {
+    background: var(--key);
+    color: var(--on-key);
+    min-inline-size: 114px;
+    font-weight: 600;
+    border-radius: 20px;
+}
+
+#play:hover {
+    background: var(--accent);
+}
+
+#play svg {
+    inline-size: 16px;
+    block-size: 16px;
+}
+
+#modes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    padding: 0;
+}
+
+#modes label {
+    padding-inline: 8px;
+    min-block-size: 32px;
+    gap: 5px;
+    color: var(--quiet);
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+#modes label:hover {
+    background: var(--shade);
+}
+
+#modes input:checked + label {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+#queue[inert] {
+    opacity: .65;
+}
+
+#queue[aria-busy="true"] :is(button, label) {
+    cursor: progress;
+}
+
+@media (pointer: coarse) {
+    button, #stop, #modes label, .controls button, #list button, search button, #folder, #playlistSearch {
+        min-block-size: 44px;
+    }
+
+    search button {
+        inline-size: 44px;
+    }
+
+    #playlistSearch {
+        padding-inline-end: 46px;
+    }
+
+    search:has(#locate:not([hidden])) #clearSearch {
+        inset-inline-end: 52px;
+    }
+}
+
+@media (forced-colors: active) {
+    button, input {
+        border: 1px solid ButtonText;
+    }
+
+    #modes :checked + label, #list [aria-current] {
+        outline: 2px solid Highlight;
+        outline-offset: -3px;
+    }
+}

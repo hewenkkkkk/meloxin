@@ -1,0 +1,11 @@
+### Example user template
+
+# IntelliJ project files
+.idea
+*.iml
+target
+classpath
+out
+gen
+dosc/
+### Example user template

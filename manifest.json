@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "MeloXin · B站收藏夹连续播放",
+  "short_name": "MeloXin",
+  "description": "让 B 站收藏夹成为你的专属歌单，支持连续播放、列表循环、随机播放和单曲循环。",
+  "version": "1.0.1",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "MeloXin · B站收藏夹连续播放",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.bilibili.com/*",
+    "https://www.bilibili.com/*",
+    "https://space.bilibili.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.bilibili.com/video/*",
+        "https://www.bilibili.com/festival/*"
+      ],
+      "js": [
+        "shared/video-page.js",
+        "shared/playlist-search.js",
+        "content/control-panel.js",
+        "content/player-observer.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://space.bilibili.com/*"
+      ],
+      "js": [
+        "content/control-panel.js",
+        "content/favorites.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

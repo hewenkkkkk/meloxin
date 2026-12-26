@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta content="light dark" name="color-scheme">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>MeloXin · B站收藏夹连续播放</title>
+    <link href="popup.css" rel="stylesheet">
+    <script src="popup.js" type="module"></script>
+</head>
+<body>
+<header>
+    <img alt="" height="24" src="../icons/meloxin.svg" width="24">
+    <h1 lang="en">MeloXin</h1>
+    <p>B 站收藏夹连续播放</p>
+    <button class="subtle" hidden id="stop" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M10 4H5v16h5m-1-8h12m-5-5 5 5-5 5"/>
+        </svg>
+        退出队列
+    </button>
+</header>
+<main>
+    <form id="source" novalidate>
+        <label class="sr-only" for="folder">收藏夹链接或 ID</label>
+        <div class="row">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M9 15l6-6m-5 0 4-4a4 4 0 1 1 5 5l-4 4m-1 1-4 4a4 4 0 1 1-5-5l4-4"/>
+            </svg>
+            <input aria-invalid="false" autocapitalize="none" autocorrect="off" enterkeyhint="go" id="folder"
+                   maxlength="2048" name="folder" placeholder="粘贴收藏夹链接或输入 ID"
+                   required spellcheck="false" type="text">
+            <button disabled id="load" type="submit">读取</button>
+            <button hidden id="cancel" type="button">取消</button>
+        </div>
+        <p hidden id="detected">已识别当前页</p>
+        <div class="row" hidden id="loading">
+            <label for="progress" id="progressText"></label>
+            <progress id="progress"></progress>
+        </div>
+    </form>
+    <div class="row" hidden id="feedback">
+        <p id="error" role="alert"></p>
+        <button class="subtle" id="retry" type="button">重试</button>
+    </div>
+    <button hidden id="resume" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 4v6h6m-6 0a9 9 0 1 1 2 8m7-11v5l3 2"/>
+        </svg>
+        继续上次播放
+        <span class="truncate" id="resumeTitle"></span>
+        <span id="resumeTime"></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="m9 6 6 6-6 6"/>
+        </svg>
+    </button>
+
+    <section id="empty">
+        <h2 class="truncate" hidden id="emptyTitle"></h2>
+        <p id="hint"></p>
+    </section>
+
+    <section hidden id="queue">
+        <div class="row" id="summary">
+            <h2 class="truncate" id="name"></h2>
+            <span aria-atomic="true" id="count" role="status"></span>
+        </div>
+        <search aria-label="播放列表">
+            <label class="sr-only" for="playlistSearch">搜索播放列表</label>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="7"/>
+                <path d="m15 15 6 6"/>
+            </svg>
+            <input aria-controls="list" aria-describedby="searchHelp" autocapitalize="none"
+                   autocomplete="off" autocorrect="off" id="playlistSearch"
+                   maxlength="160" placeholder="搜索标题、BV 号或 AV 号" spellcheck="false" type="search">
+            <span class="sr-only" id="searchHelp">输入关键词筛选，按回车播放第一条匹配视频，按 Esc 清空。</span>
+            <button aria-label="清空搜索" hidden id="clearSearch" title="清空搜索（Esc）" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="m6 6 12 12M18 6 6 18"/>
+                </svg>
+            </button>
+            <button aria-label="定位当前视频" hidden id="locate" title="定位当前视频" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="7.5"/>
+                    <circle cx="12" cy="12" fill="currentColor" r="2.5" stroke="none"/>
+                    <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+                </svg>
+            </button>
+        </search>
+        <p hidden id="noMatches">没有匹配的视频，换个关键词试试。</p>
+        <ol aria-labelledby="name" id="list"></ol>
+        <div id="player">
+            <div id="current" role="status">
+                <h2 class="truncate" id="track"></h2>
+                <span id="position"></span>
+            </div>
+            <p id="notice" role="status"></p>
+            <div class="controls">
+                <button aria-label="上一首" id="previous" title="上一首" type="button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M5 5v14M19 5.5v13L8.5 12z"/>
+                    </svg>
+                </button>
+                <button id="play" type="button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M6 4.5v15L19 12z"/>
+                    </svg>
+                    <span id="playLabel">开始播放</span>
+                </button>
+                <button aria-label="下一首" id="next" title="下一首" type="button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M19 5v14M5 5.5v13L15.5 12z"/>
+                    </svg>
+                </button>
+            </div>
+            <fieldset id="modes">
+                <legend class="sr-only">播放模式</legend>
+                <input aria-label="顺序播放" class="sr-only" id="order" name="mode" type="radio" value="order">
+                <label for="order" title="顺序播放">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M3 5h17M3 12h17m-17 7h9m4-3 5 3-5 3z"/>
+                    </svg>
+                    顺序
+                </label>
+                <input checked class="sr-only" id="loop" name="mode" type="radio" value="loop">
+                <label for="loop">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="m16 2 4 4-4 4m4-4H7q-4 0-4 5m5 11-4-4 4-4m-4 4h13q4 0 4-5"/>
+                    </svg>
+                    列表循环
+                </label>
+                <input aria-label="随机播放" class="sr-only" id="shuffle" name="mode" type="radio" value="shuffle">
+                <label for="shuffle" title="随机播放">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M3 6h2q3 0 5 3m4 6q2 3 5 3h2m-3-3 3 3-3 3M3 18h2C11 18 12 6 19 6h2m-3-3 3 3-3 3"/>
+                    </svg>
+                    随机
+                </label>
+                <input aria-label="单曲循环" class="sr-only" id="single" name="mode" type="radio" value="single">
+                <label for="single" title="单曲循环">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="m16 2 4 4-4 4m4-4H7q-4 0-4 5m5 11-4-4 4-4m-4 4h13q4 0 4-5m-11-2 2-1v4"/>
+                    </svg>
+                    单曲
+                </label>
+            </fieldset>
+        </div>
+    </section>
+</main>
+</body>
+</html>
