@@ -2,7 +2,7 @@
 
 MeloXin 把选定的 B 站收藏夹作为播放队列，在同一个标签页使用 B 站原生播放器。关掉弹窗仍能连续播放。扩展不修改收藏夹、不下载音视频、不需要服务器。
 
-[安装与发布说明](dosc/README.md) · [隐私政策](dosc/PRIVACY.md) · [MIT 许可证](LICENSE)
+[隐私政策](docs/PRIVACY.md) · [MIT 许可证](LICENSE)
 
 ## 本地安装
 
